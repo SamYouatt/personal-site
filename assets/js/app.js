@@ -24,12 +24,9 @@ import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/personal_site"
 import topbar from "topbar"
-import {initChromaticWordmark} from "./chromatic_wordmark"
 import {initPhotoLightbox} from "./photo_lightbox"
 import {BootScreen, CrtCursor, ManualBook, Modal, PauseWhenHidden, SpeedDial, TapeSound, initConsoleSounds, initFitDesk} from "./brainjuice"
 
-initChromaticWordmark()
-window.addEventListener("phx:page-loading-stop", initChromaticWordmark)
 initPhotoLightbox()
 window.addEventListener("phx:page-loading-stop", initPhotoLightbox)
 initFitDesk()

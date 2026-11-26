@@ -10,12 +10,21 @@
 @theme {
   --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --font-hero: "MADEDillan", serif;
+  --font-wordmark: "Geist", ui-sans-serif, system-ui, sans-serif;
 }
 
 @font-face {
   font-family: "MADEDillan";
   src: url("/fonts/MADEDillan.woff2") format("woff2");
   font-weight: normal;
+  font-style: normal;
+}
+
+/* Geist v1.9.2 Bold, Basic Latin subset, SIL Open Font License (see /fonts/geist/OFL.txt). */
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/geist/Geist-Bold.woff2") format("woff2");
+  font-weight: 700;
   font-style: normal;
 }
 
@@ -117,21 +126,6 @@ html { overflow-y: scroll; color-scheme: light dark; }
   left: var(--photo-left);
   width: var(--photo-width);
   height: var(--photo-height);
-}
-
-.chromatic-wordmark {
-  letter-spacing: calc(0.025em + var(--hover-tracking, 0em));
-}
-.chromatic-wordmark[data-chroma-active] {
-  filter: url(#wordmark-light);
-}
-@media (prefers-color-scheme: dark) {
-  .chromatic-wordmark[data-chroma-active] { filter: url(#wordmark-dark); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chromatic-wordmark { letter-spacing: 0.025em; }
-  .chromatic-wordmark[data-chroma-active] { filter: none; }
 }
 
 #post-body {
