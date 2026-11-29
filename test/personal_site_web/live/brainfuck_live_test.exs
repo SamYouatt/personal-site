@@ -101,6 +101,23 @@ defmodule PersonalSiteWeb.BrainfuckLiveTest do
     assert has_element?(view, "#crt-output", "ok")
   end
 
+  test "a # breakpoint pauses a running program, and Run resumes after it", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/brainfuck")
+
+    view
+    |> form("#crt-form")
+    |> render_change(%{"_target" => ["source"], "source" => "++#+"})
+
+    view |> element("#speed-6") |> render_click()
+    view |> element("#run-button") |> render_click()
+    assert eventually(fn -> has_element?(view, "#crt-status", "PAUSED") end)
+    assert {steps(view), cell(view)} == {3, 2}
+
+    view |> element("#run-button") |> render_click()
+    assert eventually(fn -> has_element?(view, "#crt-status", "HALTED") end)
+    assert {steps(view), cell(view)} == {4, 3}
+  end
+
   test "moving the head left of cell 0 stops the console with an error", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/brainfuck")
 
@@ -139,14 +156,17 @@ defmodule PersonalSiteWeb.BrainfuckLiveTest do
     end)
   end
 
-  defp steps(view) do
+  defp steps(view), do: readout(view, "step", "Step")
+  defp cell(view), do: readout(view, "cell", "Cell")
+
+  defp readout(view, id, label) do
     view
-    |> element("#readout-step [role=img]")
+    |> element("#readout-#{id} [role=img]")
     |> render()
     |> LazyHTML.from_fragment()
     |> LazyHTML.attribute("aria-label")
     |> hd()
-    |> String.replace_prefix("Step ", "")
+    |> String.replace_prefix("#{label} ", "")
     |> String.to_integer()
   end
 

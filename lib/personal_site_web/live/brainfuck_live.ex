@@ -296,7 +296,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
   end
 
   defp load(socket, program) do
-    machine = Machine.new(program, socket.assigns.cart.input)
+    machine = Machine.new(program, socket.assigns.cart.input, cell_bits: 8)
 
     socket
     |> assign(
@@ -361,31 +361,30 @@ defmodule PersonalSiteWeb.BrainfuckLive do
   defp advance(socket, count) do
     %{machine: machine, steps: steps, status: status} = socket.assigns
 
-    {machine, steps, status} =
-      case run_steps(machine, steps, count) do
-        {:ok, machine, steps} ->
-          status =
-            cond do
-              map_size(machine.tape.data) > @max_cells ->
-                {:error, "tape limit: more than #{@max_cells} cells used"}
+    {outcome, machine, steps} = run_steps(machine, steps, count)
 
-              byte_size(machine.output) > @max_output ->
-                {:error, "output limit: more than #{@max_output} bytes printed"}
+    status =
+      cond do
+        match?({:error, _}, outcome) ->
+          outcome
 
-              Machine.halted?(machine) ->
-                :halted
+        map_size(machine.tape.data) > @max_cells ->
+          {:error, "tape limit: more than #{@max_cells} cells used"}
 
-              status == :running ->
-                :running
+        byte_size(machine.output) > @max_output ->
+          {:error, "output limit: more than #{@max_output} bytes printed"}
 
-              true ->
-                :paused
-            end
+        Machine.halted?(machine) ->
+          :halted
 
-          {machine, steps, status}
+        outcome == :breakpoint ->
+          :paused
 
-        {:error, machine, steps, message} ->
-          {machine, steps, {:error, message}}
+        status == :running ->
+          :running
+
+        true ->
+          :paused
       end
 
     socket |> assign(machine: machine, steps: steps, status: status) |> present()
@@ -394,16 +393,18 @@ defmodule PersonalSiteWeb.BrainfuckLive do
   defp run_steps(machine, steps, 0), do: {:ok, machine, steps}
 
   defp run_steps(machine, steps, count) do
-    if Machine.halted?(machine) do
-      {:ok, machine, steps}
-    else
-      try do
-        Machine.step(machine)
-      rescue
-        error in ArgumentError -> {:error, machine, steps, Exception.message(error)}
-      else
-        next -> run_steps(next, steps + 1, count - 1)
-      end
+    case Machine.step(machine) do
+      {:ok, machine} ->
+        run_steps(machine, steps + 1, count - 1)
+
+      {:breakpoint, machine} ->
+        {:breakpoint, machine, steps + 1}
+
+      {:halted, machine} ->
+        {:halted, machine, steps}
+
+      {:error, :left_of_cell_zero, machine} ->
+        {{:error, "tape head moved left of 0"}, machine, steps}
     end
   end
 

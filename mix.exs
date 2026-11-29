@@ -59,7 +59,7 @@ defmodule PersonalSite.MixProject do
       {:brainjuice,
        github: "SamYouatt/aoc",
        sparse: "brainjuice",
-       ref: "341d50b14f0dad28aceb244065238a115e70a3bf"},
+       ref: "59e6d2368b49cf054dc880985a9b02975f91b0a6"},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
       {:gettext, "~> 1.0"},
