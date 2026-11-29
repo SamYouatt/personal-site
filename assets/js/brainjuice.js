@@ -1,7 +1,7 @@
 const soundNames = [
   "pad-press", "pad-release", "pill-press", "pill-release", "detent",
   "cart-seat", "cart-eject", "book-open", "book-close", "page-1", "page-2", "page-3",
-  "tape-play", "tape-stop", "tape-loop", "toggle",
+  "tape-play", "tape-stop", "tape-loop", "rocker",
 ]
 
 const volumes = {
@@ -19,7 +19,7 @@ const volumes = {
   "page-3": 0.45,
   "tape-play": 0.45,
   "tape-stop": 0.45,
-  "toggle": 0.85,
+  "rocker": 0.8,
 }
 
 const tapeLoop = {start: 0.2, end: 2.2, volume: 0.16}
@@ -84,7 +84,7 @@ function press(control) {
 
   if (kind === "knob") playDetents(control, control)
   else if (kind === "cart") playSound("cart-seat")
-  else if (kind === "toggle") playSound("toggle")
+  else if (kind === "rocker") playSound("rocker")
   else {
     playSound(`${kind}-press`)
     pressedKind = kind

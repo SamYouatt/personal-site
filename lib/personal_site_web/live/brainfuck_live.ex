@@ -534,25 +534,19 @@ defmodule PersonalSiteWeb.BrainfuckLive do
                     </button>
                     <span class="bj-print">Cart</span>
                   </div>
-                  <div class="bj-toggle-wrap">
-                    <div class="bj-toggle-body">
-                      <button
-                        id="cell-switch"
-                        type="button"
-                        role="switch"
-                        class="bj-toggle"
-                        phx-click="toggle_cell_bits"
-                        data-sound="toggle"
-                        aria-checked={to_string(@cart.cell_bits == 32)}
-                        aria-label="32-bit cells"
-                      >
-                        <span class="bj-toggle-nut" aria-hidden="true"></span>
-                        <span class="bj-toggle-lever" aria-hidden="true"></span>
-                      </button>
-                      <span class="bj-toggle-marks" aria-hidden="true">
-                        <span class="bj-print">32</span><span class="bj-print">8</span>
-                      </span>
-                    </div>
+                  <div class="bj-pill-wrap">
+                    <button
+                      id="cell-switch"
+                      type="button"
+                      role="switch"
+                      class="bj-rocker"
+                      phx-click="toggle_cell_bits"
+                      data-sound="rocker"
+                      aria-checked={to_string(@cart.cell_bits == 32)}
+                      aria-label="32-bit cells"
+                    >
+                      <span class="bj-rocker-face" aria-hidden="true"><b>32</b><b>8</b></span>
+                    </button>
                     <span class="bj-print">Bits</span>
                   </div>
                 </div>

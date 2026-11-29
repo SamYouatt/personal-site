@@ -10,7 +10,7 @@ Every recording here is CC0 1.0 (public domain). Each file was cut from the sour
 | cart-seat | Spring Loaded Plastic 1, Smol Mechanisms (May 2021) | Ben Burnes |
 | cart-eject | Spring Loaded Plastic 4, Smol Mechanisms (May 2021) | Ben Burnes |
 | book-open, book-close, page-1, page-2, page-3 | bookOpen, bookClose, bookFlip1–3, RPG Audio | Kenney |
-| toggle | metalLatch, RPG Audio | Kenney |
+| rocker | Click Button 3, Smol Mechanisms (May 2021), two clicks spliced closer together | Ben Burnes |
 | tape-play, tape-stop, tape-loop | [Tape Player Sounds](https://freesound.org/s/132029/) | AldebaranCW |
 
 Ben Burnes's packs: https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds. Kenney's RPG Audio: https://kenney.nl/assets/rpg-audio.
