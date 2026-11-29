@@ -692,7 +692,7 @@ html:has(.bj-page) { overflow: hidden; }
   align-items: flex-start;
   gap: 1.2rem;
 }
-.bj-pill-wrap:has(> .bj-rocker) { margin-top: calc((1.1rem - 3rem) / 2); }
+.bj-pill-wrap:has(> .bj-rocker) { margin-block: calc((1.1rem - 3rem) / 2); }
 .bj-rocker {
   width: 1.75rem;
   height: 3rem;
