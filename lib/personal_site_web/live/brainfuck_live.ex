@@ -26,6 +26,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
     %{
       id: "hello",
       name: "Hello World",
+      cell_bits: 8,
       tagline: "The classic",
       colour: "red",
       source: """
@@ -37,6 +38,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
     %{
       id: "letter-a",
       name: "Letter A",
+      cell_bits: 8,
       tagline: "8 × 8 + 1",
       colour: "blue",
       source: "++++++++[>++++++++<-]>+.",
@@ -45,6 +47,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
     %{
       id: "reverse",
       name: "Reverse",
+      cell_bits: 8,
       tagline: "Backwards talk",
       colour: "green",
       source: ">,[>,]<[.<]",
@@ -53,6 +56,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
     %{
       id: "rot13",
       name: "ROT13",
+      cell_bits: 8,
       tagline: "Top secret",
       colour: "yellow",
       source: File.read!(Path.join(__DIR__, "brainfuck_live/rot13.b")),
@@ -61,6 +65,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
     %{
       id: "blank",
       name: "Blank",
+      cell_bits: 32,
       tagline: "Write your own",
       colour: "white",
       source: "",
@@ -76,7 +81,8 @@ defmodule PersonalSiteWeb.BrainfuckLive do
     {".", "Print the current cell as a character."},
     {",", "Read one byte of input into the current cell."},
     {"[", "If the current cell is zero, jump past the matching ]."},
-    {"]", "If the current cell is not zero, jump back to the matching [."}
+    {"]", "If the current cell is not zero, jump back to the matching [."},
+    {"#", "Breakpoint. Pause here, then press Run or Step to carry on."}
   ]
 
   @techniques [
@@ -159,6 +165,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
         speed: @default_speed,
         overlay: nil,
         commands: @commands,
+        booklet_keys: for({command, _} <- @commands, command != "#", do: command),
         techniques: @techniques,
         tick: 0
       )
@@ -177,7 +184,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
   end
 
   def handle_event("toggle_run", _params, %{assigns: %{status: status}} = socket)
-      when status in [:ready, :paused] do
+      when status in [:ready, :paused, :breakpoint] do
     {:noreply, start(socket)}
   end
 
@@ -195,6 +202,11 @@ defmodule PersonalSiteWeb.BrainfuckLive do
 
   def handle_event("edit_program", %{"_target" => ["input"], "input" => input}, socket) do
     {:noreply, socket |> stop() |> insert_cart(%{socket.assigns.cart | input: input})}
+  end
+
+  def handle_event("toggle_cell_bits", _params, %{assigns: %{cart: cart}} = socket) do
+    cell_bits = if cart.cell_bits == 8, do: 32, else: 8
+    {:noreply, socket |> stop() |> insert_cart(%{cart | cell_bits: cell_bits})}
   end
 
   def handle_event("set_speed", %{"index" => index}, socket) do
@@ -228,6 +240,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
       id: "manual",
       name: technique.title,
       tagline: "From the manual",
+      cell_bits: 8,
       colour: "white",
       source: technique.source,
       input: technique.input
@@ -296,7 +309,8 @@ defmodule PersonalSiteWeb.BrainfuckLive do
   end
 
   defp load(socket, program) do
-    machine = Machine.new(program, socket.assigns.cart.input, cell_bits: 8)
+    %{cart: cart} = socket.assigns
+    machine = Machine.new(program, cart.input, cell_bits: cart.cell_bits)
 
     socket
     |> assign(
@@ -307,11 +321,18 @@ defmodule PersonalSiteWeb.BrainfuckLive do
     |> present()
   end
 
-  defp present(%{assigns: %{machine: machine, cursors: cursors}} = socket) do
+  defp present(%{assigns: %{machine: machine, cursors: cursors, status: status}} = socket) do
     head = machine.tape.head
 
+    cursor =
+      cond do
+        Machine.halted?(machine) -> nil
+        status == :breakpoint -> elem(cursors, machine.pc - 1)
+        true -> elem(cursors, machine.pc)
+      end
+
     assign(socket,
-      cursor: if(Machine.halted?(machine), do: nil, else: elem(cursors, machine.pc)),
+      cursor: cursor,
       output: screen_text(machine.output),
       input: screen_text(machine.input),
       pc: machine.pc,
@@ -328,6 +349,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
       %{
         index: index,
         value: value,
+        length: value |> Integer.to_string() |> String.length(),
         bits: bits(value),
         char: cell_char(value),
         head?: index == head
@@ -378,7 +400,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
           :halted
 
         outcome == :breakpoint ->
-          :paused
+          :breakpoint
 
         status == :running ->
           :running
@@ -413,6 +435,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
     assigns =
       assign(assigns,
         editing?: match?({:editor, _, _}, assigns.overlay),
+        cell_digits: if(assigns.cart.cell_bits == 32, do: 10, else: 3),
         finished?: assigns.status == :halted or match?({:error, _}, assigns.status)
       )
 
@@ -456,7 +479,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
                 >
                   <.led label="PWR" colour="red" on />
                   <.led label="RUN" colour="green" on={@status == :running} />
-                  <.led label="HLT" colour="amber" on={@status == :halted} />
+                  <.led label="HLT" colour="amber" on={@status in [:halted, :breakpoint]} />
                   <.led label="ERR" colour="red" on={match?({:error, _}, @status)} />
                 </div>
               </div>
@@ -474,7 +497,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
                   <.seven_seg id="readout-step" label="Step" value={@steps} digits={6} />
                   <.seven_seg id="readout-pc" label="PC" value={@pc} digits={4} />
                   <.seven_seg id="readout-head" label="Head" value={@head} digits={4} />
-                  <.seven_seg id="readout-cell" label="Cell" value={@cell} digits={3} />
+                  <.seven_seg id="readout-cell" label="Cell" value={@cell} digits={@cell_digits} />
                 </div>
               </div>
 
@@ -510,6 +533,27 @@ defmodule PersonalSiteWeb.BrainfuckLive do
                       <span class="sr-only">Inspect cartridge</span>
                     </button>
                     <span class="bj-print">Cart</span>
+                  </div>
+                  <div class="bj-toggle-wrap">
+                    <div class="bj-toggle-body">
+                      <button
+                        id="cell-switch"
+                        type="button"
+                        role="switch"
+                        class="bj-toggle"
+                        phx-click="toggle_cell_bits"
+                        data-sound="toggle"
+                        aria-checked={to_string(@cart.cell_bits == 32)}
+                        aria-label="32-bit cells"
+                      >
+                        <span class="bj-toggle-nut" aria-hidden="true"></span>
+                        <span class="bj-toggle-lever" aria-hidden="true"></span>
+                      </button>
+                      <span class="bj-toggle-marks" aria-hidden="true">
+                        <span class="bj-print">32</span><span class="bj-print">8</span>
+                      </span>
+                    </div>
+                    <span class="bj-print">Bits</span>
                   </div>
                 </div>
 
@@ -591,7 +635,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
               <span class="bj-booklet-band"><.wordmark /></span>
               <span class="bj-booklet-title">User Manual</span>
               <span class="bj-booklet-keys" aria-hidden="true">
-                <i :for={{command, _} <- @commands}>{command}</i>
+                <i :for={command <- @booklet_keys}>{command}</i>
               </span>
             </button>
           </div>
@@ -752,7 +796,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
             <h3><span>1</span>Commands</h3>
             <p>
               Your console has a long paper tape of cells, all starting at zero, and a head that
-              reads one cell at a time. A program is made of eight commands.
+              reads one cell at a time. A program is made of eight commands, plus one for debugging.
             </p>
             <table class="bj-manual-table">
               <tr :for={{command, meaning} <- @commands}>
@@ -808,6 +852,9 @@ defmodule PersonalSiteWeb.BrainfuckLive do
               </li>
               <li>
                 <b>Reset and Cart.</b> Rewind the program, or eject the cartridge to read it.
+              </li>
+              <li>
+                <b>Bits switch.</b> Picks 8-bit or 32-bit cells. Flipping it rewinds the program.
               </li>
               <li><b>Step and Run.</b></li>
               <li><b>Speed dial.</b></li>
@@ -1011,6 +1058,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
   defp status_text(:running), do: "RUNNING"
   defp status_text(:paused), do: "PAUSED"
   defp status_text(:halted), do: "HALTED"
+  defp status_text(:breakpoint), do: "BREAK"
   defp status_text({:error, _}), do: "ERROR"
 
   attr :cells, :list, required: true
@@ -1043,7 +1091,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
             style={"--i: #{cell.index}"}
             title={"Cell #{cell.index}: #{cell.value}"}
           >
-            <span class="bj-cell-value">{cell.value}</span>
+            <span class="bj-cell-value" style={"--len: #{cell.length}"}>{cell.value}</span>
             <span class="bj-cell-holes" aria-hidden="true">
               <i
                 :for={{bit, row} <- Enum.with_index(cell.bits)}

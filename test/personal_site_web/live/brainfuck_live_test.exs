@@ -110,12 +110,33 @@ defmodule PersonalSiteWeb.BrainfuckLiveTest do
 
     view |> element("#speed-6") |> render_click()
     view |> element("#run-button") |> render_click()
-    assert eventually(fn -> has_element?(view, "#crt-status", "PAUSED") end)
+    assert eventually(fn -> has_element?(view, "#crt-status", "BREAK") end)
     assert {steps(view), cell(view)} == {3, 2}
+    assert has_element?(view, ~s(#crt-listing[data-cursor="2"]))
 
     view |> element("#run-button") |> render_click()
     assert eventually(fn -> has_element?(view, "#crt-status", "HALTED") end)
     assert {steps(view), cell(view)} == {4, 3}
+  end
+
+  test "the bits switch picks the cell size, and a cartridge sets it when inserted",
+       %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/brainfuck")
+    edit_source(view, "-")
+    view |> element("#step-button") |> render_click()
+    assert cell(view) == 255
+
+    view |> element("#cell-switch") |> render_click()
+    assert has_element?(view, ~s(#cell-switch[aria-checked="true"]))
+    assert steps(view) == 0
+    view |> element("#step-button") |> render_click()
+    assert cell(view) == 4_294_967_295
+
+    view |> element("#library-hello") |> render_click()
+    assert has_element?(view, ~s(#cell-switch[aria-checked="false"]))
+
+    view |> element("#library-blank") |> render_click()
+    assert has_element?(view, ~s(#cell-switch[aria-checked="true"]))
   end
 
   test "moving the head left of cell 0 stops the console with an error", %{conn: conn} do
@@ -154,6 +175,10 @@ defmodule PersonalSiteWeb.BrainfuckLiveTest do
         {:cont, nil}
       end
     end)
+  end
+
+  defp edit_source(view, source) do
+    view |> form("#crt-form") |> render_change(%{"_target" => ["source"], "source" => source})
   end
 
   defp steps(view), do: readout(view, "step", "Step")
