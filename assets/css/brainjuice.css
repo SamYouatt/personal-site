@@ -406,7 +406,45 @@ html:has(.bj-page) { overflow: hidden; }
   scrollbar-width: none;
   word-break: break-all;
 }
-.bj-crt-listing pre { white-space: pre-wrap; }
+.bj-crt-listing pre { white-space: pre-wrap; tab-size: 1; }
+.bj-crt-edit {
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-shadow: inherit;
+  caret-color: var(--bj-phosphor);
+  tab-size: 1;
+}
+.bj-crt-listing .bj-crt-edit {
+  position: absolute;
+  inset: 0 0 auto;
+  display: block;
+  width: 100%;
+  min-height: 100%;
+  resize: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: transparent;
+  text-shadow: none;
+  cursor: text;
+}
+.bj-crt-listing .bj-crt-edit:read-only { caret-color: transparent; cursor: default; }
+.bj-crt-listing .bj-crt-edit:focus:read-write { color: inherit; text-shadow: inherit; }
+.bj-crt-listing:has(.bj-crt-edit:focus:read-write) pre { visibility: hidden; }
+.bj-crt-listing:has(.bj-crt-edit:focus:read-write),
+.bj-crt-input:has(.bj-crt-edit:focus:read-write) {
+  outline: 1px solid var(--bj-phosphor);
+  outline-offset: 1px;
+  border-radius: 2px;
+  box-shadow: 0 0 10px rgb(132 255 166 / 0.55), inset 0 0 10px rgb(132 255 166 / 0.18);
+}
+.bj-crt-input { display: flex; }
+.bj-crt-input .bj-crt-edit { flex: 1; min-width: 0; height: var(--lh); line-height: inherit; }
+.bj-crt-input:has(.bj-crt-edit:focus:read-write) { opacity: 1; }
 .bj-crt-listing::-webkit-scrollbar {
   display: none;
 }

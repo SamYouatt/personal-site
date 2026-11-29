@@ -186,7 +186,15 @@ defmodule PersonalSiteWeb.BrainfuckLive do
   def handle_event("pause", _params, socket), do: {:noreply, stop(socket)}
 
   def handle_event("reset", _params, socket) do
-    {:noreply, socket |> stop() |> load(socket.assigns.machine.program)}
+    {:noreply, socket |> stop() |> insert_cart(socket.assigns.cart)}
+  end
+
+  def handle_event("edit_program", %{"_target" => ["source"], "source" => source}, socket) do
+    {:noreply, socket |> stop() |> insert_cart(%{socket.assigns.cart | source: source})}
+  end
+
+  def handle_event("edit_program", %{"_target" => ["input"], "input" => input}, socket) do
+    {:noreply, socket |> stop() |> insert_cart(%{socket.assigns.cart | input: input})}
   end
 
   def handle_event("set_speed", %{"index" => index}, socket) do
@@ -264,7 +272,15 @@ defmodule PersonalSiteWeb.BrainfuckLive do
 
   def handle_info({:tick, _stale}, socket), do: {:noreply, socket}
 
-  defp insert_cart(socket, cart), do: insert_cart(socket, cart, Parser.parse(cart.source))
+  defp insert_cart(socket, cart) do
+    case parse(cart.source) do
+      {:ok, program} ->
+        insert_cart(socket, cart, program)
+
+      {:error, message} ->
+        socket |> insert_cart(cart, Parser.parse("")) |> assign(status: {:error, message})
+    end
+  end
 
   defp insert_cart(socket, cart, program) do
     {chars, _bytes} =
@@ -894,7 +910,13 @@ defmodule PersonalSiteWeb.BrainfuckLive do
     <div class="bj-crt-bezel">
       <div class={["bj-crt", @editing? && "is-off", @status == :running && "is-running"]}>
         <div class="bj-crt-glass">
-          <div class="bj-crt-grid" style={"--cols: #{crt_cols()}"}>
+          <form
+            id="crt-form"
+            class="bj-crt-grid"
+            style={"--cols: #{crt_cols()}"}
+            phx-change="edit_program"
+            phx-submit={%JS{}}
+          >
             <%= if @editing? do %>
               <div :for={_ <- 1..5} class="bj-crt-row"></div>
               <div class="bj-crt-row text-center">NO CARTRIDGE</div>
@@ -913,6 +935,17 @@ defmodule PersonalSiteWeb.BrainfuckLive do
                     id={"crt-source-#{:erlang.phash2(@cart.source)}"}
                     phx-update="ignore"
                   >{screen_source(@cart.source)}</pre>
+                  <textarea
+                    id="crt-source"
+                    name="source"
+                    class="bj-crt-edit"
+                    spellcheck="false"
+                    autocomplete="off"
+                    aria-label="Program"
+                    readonly={@status == :running}
+                    phx-debounce="300"
+                    phx-mounted={JS.ignore_attributes(["style"])}
+                  >{@cart.source}</textarea>
                 </div>
                 <div
                   id="crt-scrollbar"
@@ -930,9 +963,21 @@ defmodule PersonalSiteWeb.BrainfuckLive do
                 <pre :if={match?({:error, _}, @status)} id="crt-error" class="bj-crt-error">*** {@status |> elem(1) |> String.upcase()} ***</pre>
                 <pre id="crt-output" class="bj-crt-output"><span class="bj-crt-prompt">OUT&gt;</span>{@output}<span class="bj-crt-caret" aria-hidden="true"></span></pre>
               </div>
-              <pre id="crt-input" class="bj-crt-row bj-crt-input"><span class="bj-crt-prompt">IN&lt; </span>{@input}</pre>
+              <label class="bj-crt-row bj-crt-input">
+                <span class="bj-crt-prompt">IN&lt; </span><input
+                  id="crt-input"
+                  name="input"
+                  class="bj-crt-edit"
+                  value={@input}
+                  spellcheck="false"
+                  autocomplete="off"
+                  aria-label="Input"
+                  readonly={@status == :running}
+                  phx-debounce="300"
+                />
+              </label>
             <% end %>
-          </div>
+          </form>
         </div>
       </div>
     </div>

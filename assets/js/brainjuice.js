@@ -287,11 +287,45 @@ export const CrtCursor = {
       arrow.addEventListener("click", () => this.scrollByLines(Number(arrow.dataset.scroll)))
     }
 
+    this.editor = this.el.querySelector("textarea")
+    this.editor.addEventListener("input", () => {
+      this.fitEditor()
+      this.keepCaretInView()
+    })
+    this.editor.addEventListener("keyup", () => this.keepCaretInView())
+
     this.drawCursor()
   },
 
   updated() {
     this.drawCursor()
+  },
+
+  fitEditor() {
+    const scrollTop = this.el.scrollTop
+    this.editor.style.height = "auto"
+    this.editor.style.height = `${this.editor.scrollHeight}px`
+    this.el.scrollTop = scrollTop
+  },
+
+  keepCaretInView() {
+    const measure = document.createElement("canvas").getContext("2d")
+    measure.font = getComputedStyle(this.editor).font
+    const columns = Math.round(this.el.clientWidth / measure.measureText("0").width)
+
+    const linesBeforeCaret = this.editor.value.slice(0, this.editor.selectionEnd).split("\n")
+    const caretColumn = Array.from(linesBeforeCaret.pop()).length
+    const rowsAbove = linesBeforeCaret
+      .map(line => Math.max(1, Math.ceil(Array.from(line).length / columns)))
+      .reduce((sum, rows) => sum + rows, 0)
+    const caretRow = rowsAbove + Math.floor(caretColumn / columns)
+
+    const lineHeight = this.lineHeight()
+    const topLine = Math.round(this.el.scrollTop / lineHeight)
+    const visibleLines = Math.round(this.el.clientHeight / lineHeight)
+
+    if (caretRow < topLine) this.el.scrollTop = caretRow * lineHeight
+    if (caretRow >= topLine + visibleLines) this.el.scrollTop = (caretRow - visibleLines + 1) * lineHeight
   },
 
   destroyed() {
@@ -351,6 +385,7 @@ export const CrtCursor = {
   drawCursor() {
     const listing = this.el.querySelector("pre")
     if (listing !== this.listing) this.splitListing(listing)
+    this.fitEditor()
 
     const cursorIndex = Number(this.el.dataset.cursor)
     const halted = cursorIndex < 0
@@ -366,6 +401,9 @@ export const CrtCursor = {
     this.textBeforeCursor.data = this.characters.slice(0, cursorIndex).join("")
     this.cursor.textContent = this.characters[cursorIndex]
     this.textAfterCursor.data = this.characters.slice(cursorIndex + 1).join("")
+
+    const editing = document.activeElement === this.editor && !this.editor.readOnly
+    if (editing) return
 
     cancelAnimationFrame(this.followFrame)
     this.followFrame = requestAnimationFrame(() => this.keepCursorInView())

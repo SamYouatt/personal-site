@@ -59,9 +59,9 @@ defmodule PersonalSiteWeb.BrainfuckLiveTest do
     view |> element("#library-reverse") |> render_click()
 
     view |> element("#step-button") |> render_click()
-    assert has_element?(view, "#crt-input", "brainjuice")
+    assert has_element?(view, ~s(#crt-input[value="brainjuice"]))
     view |> element("#step-button") |> render_click()
-    assert has_element?(view, "#crt-input", "rainjuice")
+    assert has_element?(view, ~s(#crt-input[value="rainjuice"]))
 
     step_until_halted(view)
     assert has_element?(view, "#crt-output", "eciujniarb")
@@ -75,6 +75,30 @@ defmodule PersonalSiteWeb.BrainfuckLiveTest do
 
     assert has_element?(view, "#cart-error", "no matching [ for ]")
     assert has_element?(view, "#cart-editor")
+  end
+
+  test "editing the program on the screen reloads it, and unbalanced brackets light the error",
+       %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/brainfuck")
+
+    view
+    |> form("#crt-form")
+    |> render_change(%{"_target" => ["source"], "source" => "+[>+<-]]"})
+
+    assert has_element?(view, "#crt-error", "NO MATCHING [ FOR ]")
+    assert has_element?(view, "#run-button[disabled]")
+
+    view
+    |> form("#crt-form")
+    |> render_change(%{"_target" => ["source"], "source" => ",.,."})
+
+    view
+    |> form("#crt-form")
+    |> render_change(%{"_target" => ["input"], "input" => "ok"})
+
+    refute has_element?(view, "#crt-error")
+    step_until_halted(view)
+    assert has_element?(view, "#crt-output", "ok")
   end
 
   test "moving the head left of cell 0 stops the console with an error", %{conn: conn} do
