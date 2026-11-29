@@ -6,7 +6,8 @@ defmodule PersonalSiteWeb.BlogControllerTest do
     {"site-design", "Site Design", "2021-12-05"},
     {"particles", "Particles", "2022-06-15"},
     {"so-calendar-1", "Building SoCalendar - Part I", "2024-06-23"},
-    {"so-calendar-tui", "[WIP] Building SoCalendar - TUI", "2024-12-03"}
+    {"so-calendar-tui", "[WIP] Building SoCalendar - TUI", "2024-12-03"},
+    {"brainfuck-interpreter", "Brainfuck", "2026-11-29"}
   ]
 
   test "original paths render the correct title, date, description and article", %{conn: conn} do
@@ -35,13 +36,13 @@ defmodule PersonalSiteWeb.BlogControllerTest do
     assert_error_sent 404, fn -> get(conn, "/does-not-exist") end
   end
 
-  test "all seven article images are accessible and have alt text", %{conn: conn} do
+  test "all nine article images are accessible and have alt text", %{conn: conn} do
     images =
       Enum.flat_map(PersonalSite.Blog.all_posts(), fn post ->
         post.body |> LazyHTML.from_fragment() |> LazyHTML.query("img") |> Enum.to_list()
       end)
 
-    assert length(images) == 7
+    assert length(images) == 9
 
     for image <- images do
       [src] = LazyHTML.attribute(image, "src")

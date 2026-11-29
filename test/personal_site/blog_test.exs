@@ -21,9 +21,9 @@ defmodule PersonalSite.BlogTest do
     end
   end
 
-  test "all 58 code blocks are highlighted, including the four migrated SCSS examples" do
+  test "all 64 code blocks are highlighted, including the four migrated SCSS examples" do
     documents = Enum.map(Blog.all_posts(), &LazyHTML.from_fragment(&1.body))
-    assert Enum.sum(Enum.map(documents, &(LazyHTML.query(&1, "pre.lumis") |> Enum.count()))) == 58
+    assert Enum.sum(Enum.map(documents, &(LazyHTML.query(&1, "pre.lumis") |> Enum.count()))) == 64
 
     for document <- documents, block <- LazyHTML.query(document, "pre.lumis") do
       assert block |> LazyHTML.query("span[style]") |> Enum.count() > 0
@@ -31,6 +31,15 @@ defmodule PersonalSite.BlogTest do
 
     design = Blog.get_post("site-design").body |> LazyHTML.from_fragment()
     assert design |> LazyHTML.query("code.language-scss") |> Enum.count() == 4
+  end
+
+  test "> [!TIP] renders as a callout rather than a quoted blockquote" do
+    document = Blog.get_post("brainfuck-interpreter").body |> LazyHTML.from_fragment()
+    callout = LazyHTML.query(document, "div.markdown-alert.markdown-alert-tip")
+
+    assert Enum.count(callout) == 1
+    assert callout |> LazyHTML.query("a") |> LazyHTML.text() == "Brainjuice | Brainfuck System"
+    assert document |> LazyHTML.query("blockquote") |> Enum.count() == 0
   end
 
   test "only the specified line is emphasized in each annotated code block" do

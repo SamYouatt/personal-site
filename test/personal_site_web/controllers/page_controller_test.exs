@@ -7,10 +7,11 @@ defmodule PersonalSiteWeb.PageControllerTest do
     on_exit(fn -> Application.put_env(:personal_site, :photo_base_url, previous) end)
   end
 
-  test "index links all five posts in newest-first order, including the WIP", %{conn: conn} do
+  test "index links all six posts in newest-first order, including the WIP", %{conn: conn} do
     document = conn |> get(~p"/") |> html_response(200) |> LazyHTML.from_document()
 
     assert document |> LazyHTML.query("#posts h2 a") |> LazyHTML.attribute("href") == [
+             "/brainfuck-interpreter/",
              "/so-calendar-tui/",
              "/so-calendar-1/",
              "/particles/",
