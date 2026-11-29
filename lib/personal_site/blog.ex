@@ -6,7 +6,7 @@ defmodule PersonalSite.Blog do
     from: Application.app_dir(:personal_site, "priv/posts/*.md"),
     as: :posts,
     comrak_options: [
-      extension: [strikethrough: true, header_id_prefix: ""],
+      extension: [strikethrough: true, header_id_prefix: "", alerts: true],
       # Only trusted repository content is rendered; embeds require raw HTML.
       render: [unsafe: true, github_pre_lang: true, full_info_string: true],
       syntax_highlight: [

@@ -149,6 +149,32 @@ html { overflow-y: scroll; color-scheme: light dark; }
   #post-body code:not(pre code) { color: #E0AF69; }
 }
 
+/* GitHub-style alerts (`> [!TIP]`), which Obsidian also renders as callouts. */
+#post-body .markdown-alert {
+  --alert: light-dark(var(--color-cyan-500), var(--color-cyan-400));
+  margin-block: 1.75em;
+  padding: 0.75em 1em;
+  border: 1px solid color-mix(in oklab, var(--alert) 45%, transparent);
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--alert) 8%, transparent);
+}
+#post-body .markdown-alert-tip { --alert: light-dark(var(--color-pink-500), var(--color-pink-400)); }
+#post-body .markdown-alert-important,
+#post-body .markdown-alert-warning { --alert: light-dark(#E08E1D, #E0AF69); }
+#post-body .markdown-alert-caution { --alert: light-dark(var(--color-red-600), var(--color-red-400)); }
+#post-body .markdown-alert > p { margin-block: 0.25em 0; }
+#post-body .markdown-alert a { color: var(--alert); }
+#post-body .markdown-alert > .markdown-alert-title {
+  margin-top: 0;
+  font-family: var(--font-sans);
+  font-size: 0.8em;
+  font-weight: 600;
+  color: var(--alert);
+}
+/* TIP is the plain callout: no label, just the box. */
+#post-body .markdown-alert-tip > .markdown-alert-title { display: none; }
+#post-body .markdown-alert-tip > p:nth-child(2) { margin-top: 0; }
+
 .prose {
   overflow-wrap: anywhere;
   --tw-prose-invert-headings: var(--color-zinc-100);
