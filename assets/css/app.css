@@ -175,6 +175,10 @@ html { overflow-y: scroll; color-scheme: light dark; }
 #post-body .markdown-alert-tip > .markdown-alert-title { display: none; }
 #post-body .markdown-alert-tip > p:nth-child(2) { margin-top: 0; }
 
+/* The body is wrapped in a section, so prose's own `> :first-child` reset doesn't
+   reach it. Kept after the alert rules, which have the same specificity. */
+#post-body > :first-child { margin-top: 0; }
+
 .prose {
   overflow-wrap: anywhere;
   --tw-prose-invert-headings: var(--color-zinc-100);
