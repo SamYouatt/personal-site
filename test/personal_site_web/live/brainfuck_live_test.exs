@@ -15,6 +15,19 @@ defmodule PersonalSiteWeb.BrainfuckLiveTest do
     assert has_element?(view, "#run-button[disabled]")
   end
 
+  test "the cart query param picks the inserted cartridge, and the rack keeps it in sync",
+       %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/brainfuck?cart=reverse")
+    assert has_element?(view, "#inserted-cart", "Reverse")
+
+    view |> element("#library-rot13") |> render_click()
+    assert_patch(view, ~p"/brainfuck?cart=rot13")
+    assert has_element?(view, "#inserted-cart", "ROT13")
+
+    {:ok, view, _html} = live(conn, ~p"/brainfuck?cart=nope")
+    assert has_element?(view, "#inserted-cart", "Hello World")
+  end
+
   test "hiding the page pauses a running program and never resumes it", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/brainfuck")
     view |> element("#run-button") |> render_click()

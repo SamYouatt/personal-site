@@ -22,6 +22,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
   @default_speed 3
 
   @external_resource Path.join(__DIR__, "brainfuck_live/rot13.b")
+  @external_resource Path.join(__DIR__, "brainfuck_live/aoc_day1.b")
   @carts [
     %{
       id: "hello",
@@ -61,6 +62,15 @@ defmodule PersonalSiteWeb.BrainfuckLive do
       colour: "yellow",
       source: File.read!(Path.join(__DIR__, "brainfuck_live/rot13.b")),
       input: "Uryyb, jbeyq!"
+    },
+    %{
+      id: "aoc-day1",
+      name: "AoC Day 1",
+      cell_bits: 32,
+      tagline: "Most common IDs",
+      colour: "aoc",
+      source: File.read!(Path.join(__DIR__, "brainfuck_live/aoc_day1.b")),
+      input: "7\n3\n7\n5\n3\n7\n9\n3\n7\n5\n1\n7\n3\n"
     },
     %{
       id: "blank",
@@ -142,8 +152,6 @@ defmodule PersonalSiteWeb.BrainfuckLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    [cart | _] = @carts
-
     socket =
       socket
       |> assign(
@@ -169,9 +177,15 @@ defmodule PersonalSiteWeb.BrainfuckLive do
         techniques: @techniques,
         tick: 0
       )
-      |> insert_cart(cart)
 
     {:ok, socket}
+  end
+
+  @impl true
+  def handle_params(params, _uri, socket) do
+    [default | _] = @carts
+    cart = Enum.find(@carts, default, &(&1.id == params["cart"]))
+    {:noreply, socket |> stop() |> insert_cart(cart)}
   end
 
   @impl true
@@ -214,8 +228,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
   end
 
   def handle_event("insert_cart", %{"id" => id}, socket) do
-    cart = Enum.find(@carts, &(&1.id == id))
-    {:noreply, socket |> stop() |> insert_cart(cart)}
+    {:noreply, push_patch(socket, to: ~p"/brainfuck?#{[cart: id]}")}
   end
 
   def handle_event("open_editor", _params, %{assigns: %{cart: cart}} = socket) do

@@ -553,7 +553,7 @@ html:has(.bj-page) { overflow: hidden; }
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  background: linear-gradient(90deg, rgb(0 0 0 / 0.35), transparent 14%, transparent 86%, rgb(0 0 0 / 0.35)), linear-gradient(170deg, rgb(255 255 255 / 0.08), transparent 35%);
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.35), transparent 14%, transparent 86%, rgb(0 0 0 / 0.35)), linear-gradient(170deg, rgb(255 255 255 / 0.08), transparent 35%), linear-gradient(90deg, #121110 0 0.7rem, transparent 0.7rem calc(100% - 0.7rem), #121110 calc(100% - 0.7rem));
 }
 .bj-tape {
   position: absolute;
@@ -1722,3 +1722,40 @@ html:has(.bj-page) { overflow: hidden; }
   letter-spacing: 0.02em;
 }
 
+
+/* Advent of Code cartridge: navy terminal with glowing green text and a gold star */
+.bj-cart-aoc {
+  --cart-a: #1a1a3a;
+  --cart-b: #0f0f23;
+  --cart-ink: #00cc00;
+}
+.bj-cart-aoc .bj-cart-label,
+.bj-cart-aoc .bj-spine-label {
+  position: relative;
+  background: var(--bj-grain), radial-gradient(120% 90% at 85% 0%, rgb(255 255 255 / 0.08), transparent 55%), linear-gradient(140deg, var(--cart-a), var(--cart-b));
+}
+.bj-cart-aoc .bj-cart-name,
+.bj-cart-aoc .bj-spine-name {
+  font-family: "Courier Prime", ui-monospace, monospace;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  text-shadow: 0 0 2px #00cc00, 0 0 5px #00cc00;
+}
+.bj-cart-aoc .bj-cart-brand,
+.bj-cart-aoc .bj-spine-hint {
+  color: #009900;
+  opacity: 1;
+}
+.bj-cart-aoc .bj-cart-label:not(.bj-cart-sheet)::after,
+.bj-cart-aoc .bj-spine-label::after {
+  content: "*";
+  position: absolute;
+  top: 0.35rem;
+  right: 0.6rem;
+  font-family: "Courier Prime", ui-monospace, monospace;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: #ffff66;
+  text-shadow: 0 0 5px #ffff66;
+}
