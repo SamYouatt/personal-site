@@ -65,7 +65,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
     },
     %{
       id: "aoc-day1",
-      name: "AoC Day 1",
+      name: "AoC 2026 Day 1",
       cell_bits: 32,
       tagline: "Most common IDs",
       colour: "aoc",
