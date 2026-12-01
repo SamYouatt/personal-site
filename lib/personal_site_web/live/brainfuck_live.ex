@@ -215,7 +215,8 @@ defmodule PersonalSiteWeb.BrainfuckLive do
   end
 
   def handle_event("edit_program", %{"_target" => ["input"], "input" => input}, socket) do
-    {:noreply, socket |> stop() |> insert_cart(%{socket.assigns.cart | input: input})}
+    {:noreply,
+     socket |> stop() |> insert_cart(%{socket.assigns.cart | input: unescape_input(input)})}
   end
 
   def handle_event("toggle_cell_bits", _params, %{assigns: %{cart: cart}} = socket) do
@@ -233,7 +234,10 @@ defmodule PersonalSiteWeb.BrainfuckLive do
 
   def handle_event("open_editor", _params, %{assigns: %{cart: cart}} = socket) do
     form =
-      to_form(%{"name" => cart.name, "source" => cart.source, "input" => cart.input}, as: :cart)
+      to_form(
+        %{"name" => cart.name, "source" => cart.source, "input" => escape_input(cart.input)},
+        as: :cart
+      )
 
     {:noreply, socket |> stop() |> assign(overlay: {:editor, form, nil})}
   end
@@ -273,7 +277,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
         name -> name
       end
 
-    cart = %{socket.assigns.cart | name: name, source: source, input: input}
+    cart = %{socket.assigns.cart | name: name, source: source, input: unescape_input(input)}
 
     case parse(source) do
       {:ok, program} ->
@@ -347,7 +351,7 @@ defmodule PersonalSiteWeb.BrainfuckLive do
     assign(socket,
       cursor: cursor,
       output: screen_text(machine.output),
-      input: screen_text(machine.input),
+      input: machine.input |> screen_text() |> escape_input(),
       pc: machine.pc,
       head: head,
       cell: Brainjuice.Tape.read(machine.tape),
@@ -1060,6 +1064,10 @@ defmodule PersonalSiteWeb.BrainfuckLive do
     end)
     |> IO.iodata_to_binary()
   end
+
+  # Single-line input fields drop newlines, so they show and accept them as \n.
+  defp escape_input(text), do: String.replace(text, "\n", "\\n")
+  defp unescape_input(text), do: String.replace(text, "\\n", "\n")
 
   defp status_text(:ready), do: "READY"
   defp status_text(:running), do: "RUNNING"

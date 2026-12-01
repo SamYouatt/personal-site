@@ -80,6 +80,17 @@ defmodule PersonalSiteWeb.BrainfuckLiveTest do
     assert has_element?(view, "#crt-output", "eciujniarb")
   end
 
+  test "the input boxes show newlines as \\n and turn a typed \\n back into one",
+       %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/brainfuck?cart=aoc-day1")
+    assert view |> element("#crt-input") |> render() =~ ~S(value="7\n3\n7)
+
+    view |> element("#library-reverse") |> render_click()
+    view |> form("#crt-form") |> render_change(%{"_target" => ["input"], "input" => "ab\\ncd"})
+    step_until_halted(view)
+    assert render(view) =~ "dc\nba"
+  end
+
   test "a cartridge with unbalanced brackets is rejected and stays in the editor", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/brainfuck")
 
